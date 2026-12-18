@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily One-Card Tarot Pull | Mindful Self-Reflection</title>
+  <style>
+    :root {
+      --bg: #141418;
+      --surface: #1d1d24;
+      --text: #f4f1ea;
+      --muted: #a6a29a;
+      --gold: #c5a059;
+      --sage: #7d8c75;
+      --border: rgba(197, 160, 89, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.25rem;
+    }
+    .container { max-width: 680px; width: 100%; }
+    header { text-align: center; margin-bottom: 2rem; }
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: 'Georgia', serif;
+      font-weight: 400;
+      font-size: 2.1rem;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    .card-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .date-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+    .tarot-visual {
+      width: 150px;
+      height: 240px;
+      margin: 0 auto 1.5rem;
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      background: linear-gradient(160deg, #1b1b22 0%, #111115 100%);
+      transition: transform 0.35s ease;
+    }
+    .tarot-visual.reversed { transform: rotate(180deg); }
+    .tarot-numeral { font-size: 0.85rem; color: var(--gold); letter-spacing: 0.15em; }
+    .tarot-symbol { font-size: 2.5rem; margin: 0.75rem 0; color: var(--gold); }
+    .tarot-title { font-family: 'Georgia', serif; font-size: 1.55rem; margin-bottom: 0.25rem; }
+    .orientation-tag {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--sage);
+      margin-bottom: 1.25rem;
+    }
+    .section-box {
+      text-align: left;
+      background: rgba(255,255,255,0.03);
+      border-left: 2px solid var(--gold);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      border-radius: 0 8px 8px 0;
+    }
+    .section-box h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.75rem;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      padding: 0.7rem 1.4rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold);
+      transition: all 0.2s ease;
+    }
+    button:hover { background: var(--gold); color: var(--bg); }
+    button.secondary { border-color: rgba(255,255,255,0.2); color: var(--muted); }
+    button.secondary:hover { border-color: var(--text); color: var(--text); background: transparent; }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      max-width: 560px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">Mindful Ritual</div>
+      <h1>Daily One-Card Tarot Pull</h1>
+      <p class="subtitle">Locked to today's date for steady daily focus—or reshuffle anytime for a new question.</p>
+    </header>
+
+    <main class="card-stage">
+      <div class="date-badge" id="dateBadge">Today's Anchor</div>
+      <div class="tarot-visual" id="cardVisual">
+        <div class="tarot-numeral" id="cardNumeral">0</div>
+        <div class="tarot-symbol" id="cardSymbol">✦</div>
+      </div>
+      <h2 class="tarot-title" id="cardName">The Fool</h2>
+      <div class="orientation-tag" id="cardOrientation">Upright</div>
+
+      <div class="section-box">
+        <h3>Mindful Reflection</h3>
+        <p id="cardMeaning"></p>
+      </div>
+      <div class="section-box">
+        <h3>Journal Prompt</h3>
+        <p id="cardPrompt"></p>
+      </div>
+      <div class="section-box">
+        <h3>One Grounded Action</h3>
+        <p id="cardAction"></p>
+      </div>
+
+      <div class="actions">
+        <button id="reshuffleBtn">Reshuffle / Draw New Card</button>
+        <button class="secondary" id="resetDailyBtn">Restore Today's Locked Card</button>
+      </div>
+    </main>
+
+    <footer>
+      <strong>Disclaimer:</strong> This tool is intended strictly for entertainment, personal reflection, and mindfulness purposes only. It does not constitute medical, psychological, legal, or financial advice.
+    </footer>
+  </div>
+
+  <script>
+    const DECK = [
+      {
+        numeral: "0", name: "The Fool", symbol: "☀",
+        upright: "Beginner's mind, curiosity, and stepping forward without needing every detail guaranteed.",
+        reversed: "Hesitation rooted in fear of judgment, or rushing ahead without checking your footing.",
+        prompt: "Where am I over-preparing instead of taking one small, curious first step?",
+        action: "Spend 10 minutes today exploring an idea with zero pressure to make it perfect."
+      },
+      {
+        numeral: "I", name: "The Magician", symbol: "∞",
+        upright: "Resourcefulness and focused agency—you already have the tools needed for today's task.",
+        reversed: "Scattered energy or self-doubt masking your actual capabilities.",
+        prompt: "Which single skill or resource can I channel into one priority today?",
+        action: "Close extra tabs and dedicate 25 uninterrupted minutes to one meaningful task."
+      },
+      {
+        numeral: "II", name: "The High Priestess", symbol: "☽",
+        upright: "Quiet intuition, stillness, and trusting what you notice beneath surface noise.",
+        reversed: "Ignoring your inner signals in favor of external opinions or busywork.",
+        prompt: "What truth am I already aware of that I've been too busy to sit with?",
+        action: "Take a 5-minute walk or tea break without podcasts, music, or your phone."
+      },
+      {
+        numeral: "IV", name: "The Emperor", symbol: "▲",
+        upright: "Healthy structure, clear boundaries, and calm leadership over your own schedule.",
+        reversed: "Rigidity, micromanaging outcomes, or feeling ungrounded due to lack of routine.",
+        prompt: "Where would a clearer boundary protect my energy this week?",
+        action: "Say 'no' or reschedule one non-essential commitment today."
+      },
+      {
+        numeral: "IX", name: "The Hermit", symbol: "✶",
+        upright: "Restorative solitude, inner wisdom, and stepping back from social noise to recalibrate.",
+        reversed: "Isolating yourself out of overwhelm rather than intentional rest.",
+        prompt: "Do I need quiet solitude right now, or am I avoiding a necessary connection?",
+        action: "Journal for 5 minutes tonight before checking any messages."
+      },
+      {
+        numeral: "X", name: "Wheel of Fortune", symbol: "☸",
+        upright: "Natural cycles of change; adapting gracefully to what is shifting around you.",
+        reversed: "Resisting a transition or clinging to a routine that has run its course.",
+        prompt: "What part of my current situation is simply a temporary season?",
+        action: "List three things within your control today, and let one external worry go."
+      },
+      {
+        numeral: "XVII", name: "The Star", symbol: "✧",
+        upright: "Quiet hope, emotional renewal, and trusting the slow process of recovery.",
+        reversed: "Burnout or cynicism making it hard to see progress you've already made.",
+        prompt: "What small sign of renewal or relief have I overlooked this week?",
+        action: "Drink a full glass of water and step outside for 3 minutes of fresh air."
+      },
+      {
+        numeral: "XIX", name: "The Sun", symbol: "☼",
+        upright: "Clarity, warmth, and allowing yourself to enjoy simple, uncomplicated moments.",
+        reversed: "Dimming your own joy or overanalyzing something that is genuinely going well.",
+        prompt: "What brought me genuine ease or warmth in the last 48 hours?",
+        action: "Share a sincere compliment or moment of gratitude with someone today."
+      }
+    ];
+
+    function safeStorageGet(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeStorageSet(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (e) { /* ignore */ }
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      return { dateStr, tz };
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function getDailyDraw() {
+      const { dateStr, tz } = getTodayKey();
+      const seed = hashString(`${dateStr}:${tz}`);
+      const index = seed % DECK.length;
+      const isReversed = (seed % 10) < 3; // 30% reversed
+      const draw = { index, isReversed, mode: `Locked to ${dateStr} (${tz})` };
+      safeStorageSet("daily_tarot_state", JSON.stringify({ dateStr, ...draw }));
+      return draw;
+    }
+
+    function getRandomDraw() {
+      const index = Math.floor(Math.random() * DECK.length);
+      const isReversed = Math.random() < 0.3;
+      const { dateStr } = getTodayKey();
+      const draw = { index, isReversed, mode: "Manual Reshuffle (Comparison)" };
+      safeStorageSet("daily_tarot_state", JSON.stringify({ dateStr, ...draw }));
+      return draw;
+    }
+
+    function renderDraw(draw) {
+      const safeDraw = (draw && typeof draw.index === "number" && DECK[draw.index]) ? draw : getDailyDraw();
+      const card = DECK[safeDraw.index];
+      document.getElementById("dateBadge").textContent = safeDraw.mode || "Today's Anchor";
+      document.getElementById("cardNumeral").textContent = card.numeral;
+      document.getElementById("cardSymbol").textContent = card.symbol;
+      document.getElementById("cardName").textContent = card.name;
+      document.getElementById("cardOrientation").textContent = safeDraw.isReversed ? "Reversed" : "Upright";
+      document.getElementById("cardMeaning").textContent = safeDraw.isReversed ? card.reversed : card.upright;
+      document.getElementById("cardPrompt").textContent = card.prompt;
+      document.getElementById("cardAction").textContent = card.action;
+
+      const visual = document.getElementById("cardVisual");
+      visual.classList.toggle("reversed", Boolean(safeDraw.isReversed));
+    }
+
+    document.getElementById("reshuffleBtn").addEventListener("click", () => renderDraw(getRandomDraw()));
+    document.getElementById("resetDailyBtn").addEventListener("click", () => renderDraw(getDailyDraw()));
+
+    // Restore persisted state for today or initialize locked daily draw
+    (function init() {
+      const { dateStr } = getTodayKey();
+      const savedRaw = safeStorageGet("daily_tarot_state");
+      if (savedRaw) {
+        try {
+          const saved = JSON.parse(savedRaw);
+          if (saved.dateStr === dateStr && DECK[saved.index]) {
+            renderDraw(saved);
+            return;
+          }
+        } catch (e) { /* fallback to daily draw */ }
+      }
+      renderDraw(getDailyDraw());
+    })();
+  </script>
+</body>
+</html>
