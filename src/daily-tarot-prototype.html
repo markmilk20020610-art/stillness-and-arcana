@@ -329,6 +329,16 @@
         <button class="btn" id="compareBtn" type="button">Draw Comparison Card</button>
         <button class="btn secondary" id="resetDailyBtn" type="button">Restore Today's Locked Card</button>
       </div>
+
+      <div style="margin-top:1.75rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; text-align:left;">
+        <div style="font-size:0.84rem; color:var(--muted); max-width:440px;">
+          <strong style="color:var(--gold);">Want a 10-minute Sunday reset?</strong> Save today's sign or explore our <em>Solar Rhythm &amp; Tarot Reset Workbook</em> (\$9.99).
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button class="btn secondary" id="saveSignBtn" type="button" style="padding:0.45rem 0.9rem; font-size:0.8rem;">Save Today's Sign</button>
+          <a class="btn" href="#workbook-preview" id="workbookBtn" style="padding:0.45rem 0.9rem; font-size:0.8rem; text-decoration:none;">Preview \$9.99 Workbook</a>
+        </div>
+      </div>
     </main>
 
     <footer>
@@ -561,6 +571,18 @@
       safeSet("tarot_v2_state", JSON.stringify(state));
       playChime();
       render();
+    });
+
+    document.getElementById("saveSignBtn").addEventListener("click", (e) => {
+      const card = DECK[(state.comparison || state.locked).index];
+      safeSet("saved_sign_bookmark", `${card.name} - ${card.sign}`);
+      e.target.textContent = "Saved Locally ✓";
+      setTimeout(() => { e.target.textContent = "Save Today's Sign"; }, 2000);
+    });
+
+    document.getElementById("workbookBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      alert("Solar Rhythm & Tarot Reset Workbook ($9.99)\nIncludes: 12-Month Solar Term Micro-Reviews, 3 Workplace Decision Spreads, and Five-Element Balance Checklist.\n(Gumroad / Lemon Squeezy checkout link placeholder)");
     });
 
     (function init() {

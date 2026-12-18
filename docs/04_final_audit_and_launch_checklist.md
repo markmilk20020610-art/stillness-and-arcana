@@ -43,3 +43,12 @@
 - **原型升级**：`src/daily-tarot-prototype.html` 已升级为“深空墨金 + 节气星轨”视觉体系，新增 3D 翻牌动画、洗牌动效、卡面微光、可选 Web Audio 提示音（默认静音），以及 `Daily Tarot` / `Eastern Resonance（五行与节气对照）` 双模式切换。
 - **东方元素克制融入**：内置五行（Wood / Fire / Earth / Metal / Water）调和提示、二十四节气自动匹配徽章与签文式意象编号，保持欧美现代疗愈英语主叙事，无绝对宿命论表述。
 - **对比与合规**：支持“抽牌对比（并排显示当日锁定牌与新抽牌）”及“恢复当日锁定牌”，保留无痕模式 `localStorage` 降级容错与底部固定 Disclaimer。
+
+
+---
+
+## 6. 变现闭环与首发包核对记录（Phase 5）
+- **垂直切口锁定**：已在 `docs/05_vertical_focus_and_launch_pack.md` 锁定 **Workplace Decisions, Boundaries & East-West Rhythm**，并筛选出首批 5 篇高转化首发文章。
+- **数字产品 MVP**：已创建 `products/solar-rhythm-tarot-workbook-v1.md`（\$9.99 复盘手册，含 12 个月节气复盘、3 张职场决策牌阵、五行自检清单及购买后邮件文案）。
+- **原型转化钩子**：`src/daily-tarot-prototype.html` 结果区下方已新增克制的转化条（`Save Today's Sign` 与 `Preview $9.99 Workbook`），不遮挡核心抽牌与底部 Disclaimer。
+- **回归校验**：已重跑 `python scripts/generate_sitemap.py --base-url https://markmilk20020610-art.github.io/stillness-and-arcana/`，退出码为 `0`。
