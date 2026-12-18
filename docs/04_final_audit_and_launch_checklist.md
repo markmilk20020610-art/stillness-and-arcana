@@ -35,3 +35,11 @@
 1. **第 1 批上线（Week 1）**：优先部署静态框架 + 3 大合规页 + `Daily One-Card Tarot Pull` 工具页 + 首批 5 篇高分基石文章（#1, #2, #9, #14, #16）。
 2. **GSC 提交**：在 Google Search Console 验证域名所有权后，仅提交主索引 `https://yourdomain.com/sitemap.xml`。
 3. **冷启动引流**：为 `sample-three-card-spread.md` 与 `sample-angel-number-444.md` 制作 2–3 张极简竖版 Pinterest Pin 图，同步测试工具页邮件订阅转化率。
+
+
+---
+
+## 5. UI 与东方元素升级记录（Phase 4）
+- **原型升级**：`src/daily-tarot-prototype.html` 已升级为“深空墨金 + 节气星轨”视觉体系，新增 3D 翻牌动画、洗牌动效、卡面微光、可选 Web Audio 提示音（默认静音），以及 `Daily Tarot` / `Eastern Resonance（五行与节气对照）` 双模式切换。
+- **东方元素克制融入**：内置五行（Wood / Fire / Earth / Metal / Water）调和提示、二十四节气自动匹配徽章与签文式意象编号，保持欧美现代疗愈英语主叙事，无绝对宿命论表述。
+- **对比与合规**：支持“抽牌对比（并排显示当日锁定牌与新抽牌）”及“恢复当日锁定牌”，保留无痕模式 `localStorage` 降级容错与底部固定 Disclaimer。
