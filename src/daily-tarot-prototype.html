@@ -973,15 +973,24 @@
       if (e.target === modal) modal.classList.remove("open");
     });
 
-    // Detailed Reading Email Builder (Client-Side Preview & Offline Fallback)
+    const EMAIL_ENDPOINT = ""; // Set your Worker/Webhook URL here for live delivery
+
     function generateEmailPayload() {
-      const email = (document.getElementById("emailInput").value || "reader@example.com").trim();
-      const scenarioType = document.getElementById("scenarioSelect").value;
-      const blocker = (document.getElementById("scenarioInput").value || "").trim();
-      const birthDate = document.getElementById("birthDateInput").value;
+      const emailEl = document.getElementById("emailInput");
+      const scenarioEl = document.getElementById("scenarioSelect");
+      const blockerEl = document.getElementById("scenarioInput");
+      const birthEl = document.getElementById("birthDateInput");
+      const email = ((emailEl && emailEl.value) || "reader@example.com").trim();
+      const scenarioType = (scenarioEl && scenarioEl.value) || "Career";
+      const blocker = ((blockerEl && blockerEl.value) || "").trim();
+      const birthDate = (birthEl && birthEl.value) || "";
       const scenario = `${scenarioType}${blocker ? " — " + blocker : ""}${birthDate ? " (Birthdate: " + birthDate + " for solar/element context)" : ""}`;
+
       const primary = state.comparison || state.locked;
       const card = DECK[primary.index];
+      const compText = state.comparison
+        ? `\n- Comparison Pull: ${DECK[state.comparison.index].name} (${state.comparison.isReversed ? "Reversed" : "Upright"})`
+        : "";
       const solar = document.getElementById("solarTermPill").textContent;
       const isEastern = activeMode === "eastern";
       const subject = isEastern
@@ -992,38 +1001,79 @@
         ? `"I want to give this the attention it deserves. Let's review priorities tomorrow morning so we protect quality."`
         : `"I'm currently at capacity on my core deliverables today. I can pick this up on [Day/Time]—does that work?"`;
 
-      const text = `${subject}\nFocus: ${scenario || "General daily clarity"}\n\n1. SNAPSHOT\n- Mode: ${isEastern ? "Eastern Resonance" : "Daily Tarot"}\n- Card: ${card.name} (${card.sign})\n- ${solar}\n\n2. REFLECTION\n${reflection}\n\n3. BOUNDARY SCRIPT\n${script}\n\n4. 72-HOUR ACTION\n- ${card.action}\n\n5. JOURNAL PROMPT\n${card.prompt}\n\nDisclaimer: For entertainment, personal reflection, and mindfulness purposes only.\nSent to ${email} | Unsubscribe`;
+      const text = `To: ${email}\nSubject: ${subject}\nFocus: ${scenario}\n\n1. SNAPSHOT\n- Mode: ${isEastern ? "Eastern Resonance" : "Daily Tarot"}\n- Primary Card: ${card.name} (${card.sign})${compText}\n- ${solar}\n\n2. REFLECTION\n${reflection}\n\n3. BOUNDARY SCRIPT\n${script}\n\n4. 72-HOUR ACTION\n- ${card.action}\n\n5. JOURNAL PROMPT\n${card.prompt}\n\nDisclaimer: For entertainment, personal reflection, and mindfulness purposes only.\nSent to ${email} | Unsubscribe`;
 
-      const html = `<!DOCTYPE html><html><body style="font-family:Inter,sans-serif;background:#f7f4ef;color:#232220;padding:24px;"><div style="max-width:600px;margin:0 auto;background:#fff;padding:28px;border-radius:10px;"><h2>${subject}</h2><p><strong>Focus:</strong> ${scenario || "General daily clarity"}</p><p><strong>Card:</strong> ${card.name} (${card.sign}) | ${solar}</p><h3>Reflection</h3><p>${reflection}</p><h3>Boundary Script</h3><blockquote>${script}</blockquote><h3>72-Hour Action</h3><p>${card.action}</p><h3>Journal Prompt</h3><p>${card.prompt}</p><hr/><small>Disclaimer: For entertainment and mindfulness purposes only. Sent to ${email}.</small></div></body></html>`;
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><title>${subject}</title></head><body style="font-family:Inter,sans-serif;background:#f7f4ef;color:#232220;padding:24px;"><div style="max-width:600px;margin:0 auto;background:#fff;padding:28px;border-radius:10px;"><h2>${subject}</h2><p><strong>To:</strong> ${email}<br/><strong>Focus:</strong> ${scenario}</p><p><strong>Primary Card:</strong> ${card.name} (${card.sign})${compText ? "<br/>" + compText.replace("\n- ", "") : ""}<br/><strong>Solar Rhythm:</strong> ${solar}</p><h3>Reflection</h3><p>${reflection}</p><h3>Boundary Script</h3><blockquote>${script}</blockquote><h3>72-Hour Action</h3><p>${card.action}</p><h3>Journal Prompt</h3><p>${card.prompt}</p><hr/><small>Disclaimer: For entertainment and mindfulness purposes only. Sent to ${email}.</small></div></body></html>`;
       return { email, subject, text, html };
     }
 
     document.getElementById("previewEmailBtn").addEventListener("click", () => {
       const box = document.getElementById("emailPreviewBox");
+      const status = document.getElementById("emailStatus");
       const { text } = generateEmailPayload();
       box.textContent = text;
-      box.style.display = box.style.display === "none" ? "block" : "none";
+      const isHidden = box.style.display === "none" || !box.style.display;
+      box.style.display = isHidden ? "block" : "none";
+      status.textContent = isHidden ? "Preview generated below." : "Preview collapsed.";
+      status.style.color = "var(--muted)";
     });
 
     document.getElementById("downloadEmailHtmlBtn").addEventListener("click", () => {
+      const status = document.getElementById("emailStatus");
       const { html } = generateEmailPayload();
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "stillness-arcana-reading.html";
-      a.click();
+      try {
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "stillness-arcana-reading.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = "Downloaded stillness-arcana-reading.html ✓";
+        status.style.color = "var(--wood)";
+      } catch (err) {
+        const win = window.open("", "_blank");
+        if (win) { win.document.write(html); win.document.close(); }
+        status.textContent = "Download blocked by browser; opened preview in new tab.";
+        status.style.color = "var(--gold)";
+      }
     });
 
-    document.getElementById("sendEmailBtn").addEventListener("click", () => {
+    document.getElementById("sendEmailBtn").addEventListener("click", async () => {
       const status = document.getElementById("emailStatus");
-      const email = document.getElementById("emailInput").value.trim();
+      const email = (document.getElementById("emailInput").value || "").trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        status.textContent = "Please enter a valid email address.";
+        status.textContent = "Validation failed: Please enter a valid email address.";
         status.style.color = "#d4745e";
         return;
       }
-      status.textContent = "Static mode: No backend API endpoint configured. Use 'Preview Full Email' or 'Download .html Preview' (connect api/send-reading.example.mjs for live delivery).";
-      status.style.color = "var(--gold)";
+      if (!EMAIL_ENDPOINT) {
+        status.textContent = "Offline / Static Mode: No Worker/Webhook endpoint configured. Use 'Preview Full Email' or 'Download .html Preview' above.";
+        status.style.color = "var(--gold)";
+        return;
+      }
+      status.textContent = "Sending...";
+      status.style.color = "var(--muted)";
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const res = await fetch(EMAIL_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(generateEmailPayload()),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        status.textContent = "Reading queued for delivery ✓";
+        status.style.color = "var(--wood)";
+      } catch (err) {
+        clearTimeout(timer);
+        status.textContent = `Delivery failed (${err.message}). Use 'Download .html Preview' as offline fallback.`;
+        status.style.color = "#d4745e";
+      }
     });
 
     (function init() {
