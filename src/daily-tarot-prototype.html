@@ -472,6 +472,8 @@
       <div class="actions">
         <button class="btn" id="compareBtn" type="button">Draw Comparison Card</button>
         <button class="btn secondary" id="resetDailyBtn" type="button">Restore Today's Locked Card</button>
+        <button class="btn secondary" id="exportMdBtn" type="button">Export Today's Archive (.md)</button>
+        <button class="btn secondary" id="exportIcsBtn" type="button">Solar-Term Reminder (.ics)</button>
       </div>
 
       <div style="margin-top:1.75rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; text-align:left;">
@@ -489,9 +491,15 @@
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:0.65rem;">
           <strong>Live Delivery</strong> requires connecting <code>api/send-reading.example.mjs</code> (Worker/Webhook). In static mode, use <strong>Preview Full Email</strong> or <strong>Download .html Preview</strong>.
         </p>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.65rem; margin-bottom:0.65rem;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.65rem; margin-bottom:0.65rem;">
           <input class="ws-input" id="emailInput" type="email" placeholder="you@example.com" style="margin:0;" />
-          <input class="ws-input" id="scenarioInput" type="text" placeholder="Optional: e.g. Saying no to weekend work" style="margin:0;" />
+          <select class="ws-input" id="scenarioSelect" style="margin:0;">
+            <option value="Career">Scenario: Career</option>
+            <option value="Boundaries">Scenario: Boundaries</option>
+            <option value="Transition">Scenario: Transition</option>
+          </select>
+          <input class="ws-input" id="scenarioInput" type="text" placeholder="One-line blocker (optional)" style="margin:0;" />
+          <input class="ws-input" id="birthDateInput" type="date" title="Optional: Birth date for solar/element context" style="margin:0;" />
         </div>
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
           <button class="btn" id="sendEmailBtn" type="button" style="padding:0.45rem 1rem; font-size:0.8rem;">Send Detailed Reading</button>
@@ -728,11 +736,12 @@
       if (activeMode === "tarot") {
         document.getElementById("readingGrid").innerHTML = `
           <div class="panel">
-            <h3>Mindful Reflection (${card.name})</h3>
-            <p>${meaning}</p>
+            <h3>Mindful Reflection · ${card.name}</h3>
+            <p><strong>Style Anchor:</strong> Grounded Self-Reflection (Non-Fatalistic)<br/>${meaning}</p>
+            <p style="margin-top:0.5rem;"><strong>Workplace Boundary:</strong> When facing unclear requests today, pause before saying yes and clarify scope.</p>
           </div>
           <div class="panel">
-            <h3>Journal Prompt &amp; Action</h3>
+            <h3>Journal Prompt &amp; Micro-Action</h3>
             <p><strong>Prompt:</strong> ${card.prompt}<br/><strong>Action:</strong> ${card.action}</p>
           </div>
         `;
@@ -742,10 +751,11 @@
             <h3>Five-Element Resonance</h3>
             <span class="element-badge" style="color: ${card.elColor}">Element: ${card.element}</span>
             <p>${card.harmony}</p>
+            <p style="margin-top:0.5rem;"><strong>Workplace Boundary:</strong> Protect your ${card.element} energy by declining one non-essential meeting or late message.</p>
           </div>
           <div class="panel" style="border-left-color: ${card.elColor}">
             <h3>Sign &amp; Mindful Action</h3>
-            <p><strong>${card.sign}</strong><br/>${card.action}</p>
+            <p><strong>${card.sign}</strong><br/><strong>Action:</strong> ${card.action}</p>
           </div>
         `;
       }
@@ -782,6 +792,25 @@
       safeSet("tarot_v2_state", JSON.stringify(state));
       playChime();
       render();
+    });
+
+    document.getElementById("exportMdBtn").addEventListener("click", () => {
+      const p = state.comparison || state.locked;
+      const c = DECK[p.index];
+      const md = `# Daily Archive (${state.locked.dateStr})\n- Card: ${c.name} (${c.sign})\n- Element: ${c.element}\n- Reflection: ${p.isReversed ? c.reversed : c.upright}\n- Prompt: ${c.prompt}\n- Action: ${c.action}\n`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+      a.download = `tarot-archive-${state.locked.dateStr}.md`;
+      a.click();
+    });
+
+    document.getElementById("exportIcsBtn").addEventListener("click", () => {
+      const solar = document.getElementById("solarTermPill").textContent;
+      const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:Stillness & Arcana - Solar Term Reset\nDESCRIPTION:${solar}\nDTSTART:20261221T190000Z\nDURATION:PT15M\nEND:VEVENT\nEND:VCALENDAR`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+      a.download = "solar-term-reset.ics";
+      a.click();
     });
 
     document.getElementById("saveSignBtn").addEventListener("click", (e) => {
@@ -831,7 +860,8 @@
             <li><strong>Part 1:</strong> 12 Solar-Term Micro-Review Templates (A4 &amp; US Letter).</li>
             <li><strong>Part 2:</strong> 3 Workplace Decision Spreads (Anxiety, Boundaries, Transitions).</li>
             <li><strong>Part 3:</strong> Five-Element Burnout Self-Audit Checklist (Wood, Fire, Earth, Metal, Water).</li>
-            <li><strong>Delivery:</strong> Instant PDF download + 1-click Notion Companion Sheet duplicate link.</li>
+            <li><strong>Delivery:</strong> Instant PDF download + Notion Companion CSVs (<code>notion-solar-tracker.csv</code> &amp; <code>notion-decision-log.csv</code>).</li>
+            <li><strong>Full Print Sample:</strong> <a href="../products/preview/workbook-sample-print.html" target="_blank" rel="noopener" style="color:var(--gold);">Open A4 / US Letter Print Preview →</a></li>
           </ul>
           <table style="width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:0.5rem; border:1px solid rgba(255,255,255,0.12);">
             <tr style="background:rgba(255,255,255,0.05);"><th style="padding:0.4rem; text-align:left;">Feature</th><th style="padding:0.4rem; text-align:left;">Free Daily Pull</th><th style="padding:0.4rem; text-align:left;">$9.99 Workbook</th></tr>
@@ -946,7 +976,10 @@
     // Detailed Reading Email Builder (Client-Side Preview & Offline Fallback)
     function generateEmailPayload() {
       const email = (document.getElementById("emailInput").value || "reader@example.com").trim();
-      const scenario = (document.getElementById("scenarioInput").value || "").trim();
+      const scenarioType = document.getElementById("scenarioSelect").value;
+      const blocker = (document.getElementById("scenarioInput").value || "").trim();
+      const birthDate = document.getElementById("birthDateInput").value;
+      const scenario = `${scenarioType}${blocker ? " — " + blocker : ""}${birthDate ? " (Birthdate: " + birthDate + " for solar/element context)" : ""}`;
       const primary = state.comparison || state.locked;
       const card = DECK[primary.index];
       const solar = document.getElementById("solarTermPill").textContent;
