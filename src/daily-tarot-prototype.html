@@ -301,17 +301,43 @@
       max-width: 640px;
     }
 
-    /* Eastern Mode Visual Shift */
-    body.mode-eastern .stage {
-      border-color: rgba(107, 158, 120, 0.45);
-      box-shadow: 0 24px 60px rgba(16, 40, 28, 0.45);
+    /* Eastern Mode Strong Visual Shift (黛色玉青 + 朱砂印章) */
+    :root[data-mode="eastern"] {
+      --bg: #0c1716;
+      --surface: #132220;
+      --surface-2: #192c29;
+      --gold: #78b892;
+      --gold-soft: rgba(120, 184, 146, 0.3);
     }
-    body.mode-eastern .card-back {
-      background: radial-gradient(circle at center, #1b2a24 0%, #101513 100%);
+    :root[data-mode="eastern"] body {
+      background: radial-gradient(circle at 50% 0%, #1b332f 0%, #091211 70%);
     }
-    body.mode-eastern .card-back::before {
+    :root[data-mode="eastern"] .stage {
+      border-color: rgba(120, 184, 146, 0.45);
+      box-shadow: 0 24px 60px rgba(8, 28, 24, 0.65);
+    }
+    :root[data-mode="eastern"] .card-back {
+      background: radial-gradient(circle at center, #1b302c 0%, #0d1715 100%);
+      border-color: #78b892;
+    }
+    :root[data-mode="eastern"] .card-back::before {
       content: "☯";
-      color: var(--wood);
+      color: #78b892;
+    }
+    :root[data-mode="eastern"] .card-front {
+      background: linear-gradient(165deg, #172b28 0%, #0e1a18 100%);
+      border-color: #78b892;
+    }
+    .cinnabar-seal {
+      display: inline-block;
+      background: #b93a32;
+      color: #fdf6ee;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      padding: 0.15rem 0.55rem;
+      border-radius: 3px;
+      margin-bottom: 0.45rem;
+      border: 1px solid rgba(255,255,255,0.2);
     }
 
     /* Modal Styles */
@@ -357,6 +383,53 @@
     }
     .modal-list { margin: 0.75rem 0 1.25rem 1.2rem; color: var(--muted); font-size: 0.9rem; }
     .modal-list li { margin-bottom: 0.45rem; }
+    .modal-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 0.65rem;
+    }
+    .modal-tab {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .modal-tab.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 600; }
+    .paper-sheet {
+      background: #f7f4ef;
+      color: #232220;
+      border-radius: 8px;
+      padding: 1.5rem;
+      font-family: 'Georgia', serif;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      margin-bottom: 0.85rem;
+    }
+    .paper-sheet h4 { font-size: 1.05rem; margin-bottom: 0.5rem; color: #1a1917; border-bottom: 1px solid #d8d2c5; padding-bottom: 0.35rem; }
+    .paper-sheet p, .paper-sheet li { font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #3d3b36; line-height: 1.55; }
+    .ws-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.85rem;
+      margin-top: 0.25rem;
+      margin-bottom: 0.65rem;
+    }
+    .ws-checks { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.5rem 0 1rem; font-size: 0.82rem; color: var(--muted); }
+    @media print {
+      body > *:not(#workbookModal) { display: none !important; }
+      #workbookModal { position: static; background: none; display: block !important; padding: 0; }
+      .modal-box { border: none; box-shadow: none; max-height: none; background: #fff; color: #000; }
+      .modal-header, .modal-tabs, .modal-footer-actions { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -405,25 +478,33 @@
 
   <!-- $9.99 Workbook Preview Modal -->
   <div class="modal-backdrop" id="workbookModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:680px;">
       <div class="modal-header">
         <div>
-          <div class="eyebrow" style="margin-bottom:0.15rem;">Digital Product Preview · $9.99</div>
+          <div class="eyebrow" style="margin-bottom:0.15rem;">Digital Product Preview · $9.99 USD</div>
           <h2 id="modalTitle" style="font-family:'Georgia',serif; font-weight:400; font-size:1.35rem;">Solar Rhythm &amp; Tarot Reset Workbook</h2>
         </div>
-        <button class="modal-close" id="closeModalBtn" type="button">Close ✕</button>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button class="modal-close" id="langToggleBtn" type="button">EN / 中文</button>
+          <button class="modal-close" id="closeModalBtn" type="button">Close ✕</button>
+        </div>
       </div>
-      <p style="font-size:0.9rem; color:var(--text); margin-bottom:0.75rem;">
-        <strong>Positioning:</strong> A 12-Month East–West Mindfulness &amp; Workplace Boundary Guide (A4 / US Letter PDF + Notion Companion).
-      </p>
-      <ul class="modal-list">
-        <li><strong>12 Solar-Term Micro-Reviews:</strong> Seasonal energy cues &amp; 3-question monthly check-ins.</li>
-        <li><strong>3 Workplace Decision Spreads:</strong> Mind–Body–Action Reset, Boundary–Capacity–Next Step, and Release–Accept–Move Forward.</li>
-        <li><strong>Five-Element Balance Checklist:</strong> Wood, Fire, Earth, Metal &amp; Water self-audit for burnout recovery.</li>
-      </ul>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; padding-top:0.75rem; border-top:1px solid rgba(255,255,255,0.08);">
-        <span style="font-size:0.78rem; color:var(--muted);">Gumroad / Lemon Squeezy checkout placeholder</span>
-        <button class="btn" id="modalDoneBtn" type="button" style="padding:0.45rem 1rem; font-size:0.82rem;">Got It</button>
+
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" data-wtab="overview" type="button">Overview &amp; TOC</button>
+        <button class="modal-tab" data-wtab="sample" type="button">Sample Pages</button>
+        <button class="modal-tab" data-wtab="worksheet" type="button">Interactive Worksheet</button>
+        <button class="modal-tab" data-wtab="faq" type="button">Compliance &amp; FAQ</button>
+      </div>
+
+      <div id="modalBody"></div>
+
+      <div class="modal-footer-actions" style="display:flex; justify-content:space-between; align-items:center; gap:0.65rem; flex-wrap:wrap; padding-top:0.85rem; margin-top:0.85rem; border-top:1px solid rgba(255,255,255,0.08);">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn secondary" id="downloadSampleBtn" type="button" style="padding:0.4rem 0.8rem; font-size:0.78rem;">Download Free Sample (.md)</button>
+          <button class="btn secondary" id="printSampleBtn" type="button" style="padding:0.4rem 0.8rem; font-size:0.78rem;">Print Sample PDF</button>
+        </div>
+        <a class="btn" id="checkoutBtn" href="#configure-checkout" style="padding:0.45rem 1rem; font-size:0.82rem; text-decoration:none;">Get Full Workbook ($9.99)</a>
       </div>
     </div>
   </div>
@@ -563,7 +644,11 @@
 
     function createCardHTML(draw, label) {
       const card = DECK[draw.index];
-      const backSub = activeMode === "eastern" ? "Five Elements &amp; Solar Rhythm" : "Stillness &amp; Arcana";
+      const isEastern = activeMode === "eastern";
+      const backSub = isEastern ? "Five Elements &amp; Solar Rhythm" : "Stillness &amp; Arcana";
+      const frontBadge = isEastern
+        ? `<div class="cinnabar-seal">印 · ${card.element}</div>`
+        : `<div class="orient-badge">${draw.isReversed ? 'Reversed' : 'Upright'}</div>`;
       return `
         <div class="card-slot">
           <div class="slot-label">${label}</div>
@@ -571,11 +656,11 @@
             <div class="card-face card-back">
               <div class="card-back-sub">${backSub}</div>
             </div>
-            <div class="card-face card-front ${draw.isReversed ? 'reversed-art' : ''}">
-              <div class="numeral">${card.numeral}</div>
+            <div class="card-face card-front ${!isEastern && draw.isReversed ? 'reversed-art' : ''}">
+              <div class="numeral">${isEastern ? card.element.toUpperCase() : card.numeral}</div>
               <div class="symbol-wrap">${card.symbol}</div>
               <div class="card-name">${card.name}</div>
-              <div class="orient-badge">${draw.isReversed ? 'Reversed' : 'Upright'}</div>
+              ${frontBadge}
               <div class="sign-tag">${card.sign}</div>
             </div>
           </div>
@@ -584,7 +669,7 @@
     }
 
     function render() {
-      document.body.classList.toggle("mode-eastern", activeMode === "eastern");
+      document.documentElement.dataset.mode = activeMode;
       const titleEl = document.querySelector("h1");
       const subEl = document.querySelector(".subtitle");
       if (activeMode === "eastern") {
@@ -674,13 +759,149 @@
       setTimeout(() => { e.target.textContent = "Save Today's Sign"; }, 2000);
     });
 
+    const CHECKOUT_URL = ""; // Configure your Gumroad or Lemon Squeezy URL here
     const modal = document.getElementById("workbookModal");
+    let modalTab = "overview";
+    let modalLang = "en";
+    let samplePage = 0;
+
+    const SAMPLE_PAGES = [
+      {
+        title: { en: "Page 1 · Cover & Positioning", zh: "第 1 页 · 封面与定位" },
+        body: {
+          en: `<p><strong>Solar Rhythm &amp; Tarot Reset Workbook</strong> is a 24-page printable PDF (A4 &amp; US Letter) + Notion Template / Companion Sheet.</p><p style="margin-top:0.5rem;">Built for modern professionals navigating burnout and decision fatigue—zero fatalism, 100% grounded 10-minute Sunday rituals.</p>`,
+          zh: `<p><strong>Solar Rhythm &amp; Tarot Reset Workbook</strong> 包含 24 页可打印 PDF（A4 / US Letter 双排版）及 Notion Template / Companion Sheet。</p><p style="margin-top:0.5rem;">专为高压职场人设计：摒弃宿命论，用每周 10 分钟完成情绪节律复盘与边界校准。</p>`
+        }
+      },
+      {
+        title: { en: "Page 2 · 12 Solar-Term Micro-Review (Winter Solstice)", zh: "第 2 页 · 十二节气微复盘示例（冬至）" },
+        body: {
+          en: `<p><strong>Seasonal Energy Cue:</strong> Conserve energy &amp; honor quiet reflection.</p><ul style="margin:0.5rem 0 0 1.1rem;"><li>1. What drained my energy this month?</li><li>2. Where do I need a clearer boundary next month?</li><li>3. Which single priority deserves my focused Qi?</li></ul>`,
+          zh: `<p><strong>节气节律提示：</strong> 冬至宜收敛精力、温和复盘。</p><ul style="margin:0.5rem 0 0 1.1rem;"><li>1. 本月最消耗我精力的事情是什么？</li><li>2. 下个月我在哪件事上需要更清晰的边界？</li><li>3. 哪唯一一个核心目标值得我投入专注力？</li></ul>`
+        }
+      },
+      {
+        title: { en: "Page 3 · Workplace Boundary 3-Card Spread", zh: "第 3 页 · 职场边界三张牌阵决策表" },
+        body: {
+          en: `<p><strong>Layout: Boundary – Capacity – Next Step</strong></p><ul style="margin:0.5rem 0 0 1.1rem;"><li><strong>Card 1 (Situation):</strong> What is the real scope of this request?</li><li><strong>Card 2 (Hidden Friction):</strong> Am I saying yes out of guilt?</li><li><strong>Card 3 (Next Boundary):</strong> One calm sentence to protect my time.</li></ul>`,
+          zh: `<p><strong>牌阵结构：边界 – 承载力 – 下一步</strong></p><ul style="margin:0.5rem 0 0 1.1rem;"><li><strong>牌位 1（现状）：</strong> 这项请求的真实边界是什么？</li><li><strong>牌位 2（隐性消耗）：</strong> 我是否因为内疚而勉强答应？</li><li><strong>牌位 3（行动边界）：</strong> 用哪一句温和坚定的话保护时间？</li></ul>`
+        }
+      }
+    ];
+
+    function renderModal() {
+      const body = document.getElementById("modalBody");
+      const l = modalLang;
+      if (modalTab === "overview") {
+        body.innerHTML = l === "en" ? `
+          <p style="font-size:0.9rem; margin-bottom:0.65rem;"><strong>What's Inside (24 Pages + Notion Template / Companion Sheet):</strong></p>
+          <ul class="modal-list">
+            <li><strong>Part 1:</strong> 12 Solar-Term Micro-Review Templates (A4 &amp; US Letter).</li>
+            <li><strong>Part 2:</strong> 3 Workplace Decision Spreads (Anxiety, Boundaries, Transitions).</li>
+            <li><strong>Part 3:</strong> Five-Element Burnout Self-Audit Checklist (Wood, Fire, Earth, Metal, Water).</li>
+            <li><strong>Delivery:</strong> Instant PDF download + 1-click Notion Companion Sheet duplicate link.</li>
+          </ul>
+        ` : `
+          <p style="font-size:0.9rem; margin-bottom:0.65rem;"><strong>完整内容清单（24 页 PDF + Notion Template / Companion Sheet）：</strong></p>
+          <ul class="modal-list">
+            <li><strong>第一部分：</strong> 12 个月/节气微复盘模板（A4 与 US Letter 双尺寸）。</li>
+            <li><strong>第二部分：</strong> 3 套职场决策牌阵工作表（缓解焦虑、设定边界、职业过渡）。</li>
+            <li><strong>第三部分：</strong> 五行情绪自检清单（木/火/土/金/水倦怠恢复指南）。</li>
+            <li><strong>交付方式：</strong> Gumroad / Lemon Squeezy 付款后即时下载 PDF 与 Notion 伴侣模板。</li>
+          </ul>
+        `;
+      } else if (modalTab === "sample") {
+        const p = SAMPLE_PAGES[samplePage];
+        body.innerHTML = `
+          <div class="paper-sheet">
+            <h4>${p.title[l]}</h4>
+            ${p.body[l]}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <button class="btn secondary" id="prevPageBtn" type="button" style="padding:0.3rem 0.75rem; font-size:0.78rem;">← Prev</button>
+            <span style="font-size:0.78rem; color:var(--muted);">Page ${samplePage + 1} / ${SAMPLE_PAGES.length}</span>
+            <button class="btn secondary" id="nextPageBtn" type="button" style="padding:0.3rem 0.75rem; font-size:0.78rem;">Next →</button>
+          </div>
+        `;
+        document.getElementById("prevPageBtn").onclick = () => { samplePage = (samplePage + SAMPLE_PAGES.length - 1) % SAMPLE_PAGES.length; renderModal(); };
+        document.getElementById("nextPageBtn").onclick = () => { samplePage = (samplePage + 1) % SAMPLE_PAGES.length; renderModal(); };
+      } else if (modalTab === "worksheet") {
+        body.innerHTML = `
+          <label style="font-size:0.8rem; color:var(--gold);">1. Situation (Card 1)</label>
+          <input class="ws-input" id="wsSit" placeholder="e.g. Unplanned weekend work request" />
+          <label style="font-size:0.8rem; color:var(--gold);">2. Hidden Friction (Card 2)</label>
+          <input class="ws-input" id="wsFric" placeholder="e.g. Fear of disappointing my manager" />
+          <label style="font-size:0.8rem; color:var(--gold);">3. Next Boundary (Card 3)</label>
+          <input class="ws-input" id="wsBound" placeholder="e.g. Offer Monday 10 AM delivery instead" />
+          <div class="ws-checks">
+            <label><input type="checkbox" value="Wood" /> Wood (Restless)</label>
+            <label><input type="checkbox" value="Fire" /> Fire (Overheated)</label>
+            <label><input type="checkbox" value="Earth" /> Earth (Overthinking)</label>
+            <label><input type="checkbox" value="Metal" /> Metal (Cluttered)</label>
+            <label><input type="checkbox" value="Water" /> Water (Drained)</label>
+          </div>
+          <button class="btn" id="copyWsBtn" type="button" style="padding:0.4rem 0.9rem; font-size:0.8rem;">Copy Worksheet Summary</button>
+        `;
+        document.getElementById("copyWsBtn").onclick = (e) => {
+          const checks = Array.from(body.querySelectorAll(".ws-checks input:checked")).map(c => c.value).join(", ") || "None";
+          const txt = `Situation: ${document.getElementById("wsSit").value}\nHidden Friction: ${document.getElementById("wsFric").value}\nNext Boundary: ${document.getElementById("wsBound").value}\nElements: ${checks}`;
+          if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+          e.target.textContent = "Copied ✓";
+          setTimeout(() => { e.target.textContent = "Copy Worksheet Summary"; }, 1800);
+        };
+      } else {
+        body.innerHTML = `
+          <p style="font-size:0.88rem; color:var(--text); margin-bottom:0.65rem;"><strong>Disclaimer:</strong> All tarot, solar-term, and five-element prompts are strictly for entertainment, personal reflection, and mindfulness—not medical, legal, or career advice.</p>
+          <p style="font-size:0.85rem; color:var(--muted);"><strong>Delivery &amp; Refunds:</strong> Instant digital download via Gumroad / Lemon Squeezy. Due to the nature of digital files, sales are final, but reach out anytime if you have trouble accessing your Notion Companion Sheet.</p>
+        `;
+      }
+    }
+
+    document.querySelectorAll(".modal-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".modal-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        modalTab = btn.dataset.wtab;
+        renderModal();
+      });
+    });
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      modalLang = modalLang === "en" ? "zh" : "en";
+      renderModal();
+    });
+
+    document.getElementById("downloadSampleBtn").addEventListener("click", () => {
+      const md = "# Solar Rhythm & Tarot Reset Workbook (Free Sample)\n\n## Winter Solstice Micro-Review\n1. What drained my energy this month?\n2. Where do I need a clearer boundary?\n3. Which single priority deserves my focused Qi?\n";
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "solar-rhythm-tarot-sample.md";
+      a.click();
+    });
+
+    document.getElementById("printSampleBtn").addEventListener("click", () => {
+      modalTab = "sample";
+      document.querySelectorAll(".modal-tab").forEach(b => b.classList.toggle("active", b.dataset.wtab === "sample"));
+      renderModal();
+      window.print();
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", (e) => {
+      if (!CHECKOUT_URL) {
+        e.preventDefault();
+        alert("Checkout URL not configured yet. Set CHECKOUT_URL in src/daily-tarot-prototype.html (line ~585) to your Gumroad or Lemon Squeezy product link.");
+      } else {
+        e.target.href = CHECKOUT_URL;
+      }
+    });
+
     document.getElementById("workbookBtn").addEventListener("click", (e) => {
       e.preventDefault();
+      renderModal();
       modal.classList.add("open");
     });
     document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
-    document.getElementById("modalDoneBtn").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.classList.remove("open");
     });
