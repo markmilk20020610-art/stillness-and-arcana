@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Daily One-Card Tarot Pull | Stillness &amp; Arcana</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Daily One-Card Tarot Pull | Stillness & Arcana",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
   <style>
     :root {
       --bg: #0d0e12;
@@ -472,6 +486,9 @@
       <!-- Detailed Email Reading Panel -->
       <div style="margin-top:1.25rem; padding:1.15rem; background:var(--surface-2); border:1px solid var(--gold-soft); border-radius:10px; text-align:left;">
         <div style="font-size:0.82rem; color:var(--gold); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.4rem;">Send Detailed Reading to Your Inbox</div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:0.65rem;">
+          <strong>Live Delivery</strong> requires connecting <code>api/send-reading.example.mjs</code> (Worker/Webhook). In static mode, use <strong>Preview Full Email</strong> or <strong>Download .html Preview</strong>.
+        </p>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.65rem; margin-bottom:0.65rem;">
           <input class="ws-input" id="emailInput" type="email" placeholder="you@example.com" style="margin:0;" />
           <input class="ws-input" id="scenarioInput" type="text" placeholder="Optional: e.g. Saying no to weekend work" style="margin:0;" />
@@ -816,6 +833,11 @@
             <li><strong>Part 3:</strong> Five-Element Burnout Self-Audit Checklist (Wood, Fire, Earth, Metal, Water).</li>
             <li><strong>Delivery:</strong> Instant PDF download + 1-click Notion Companion Sheet duplicate link.</li>
           </ul>
+          <table style="width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:0.5rem; border:1px solid rgba(255,255,255,0.12);">
+            <tr style="background:rgba(255,255,255,0.05);"><th style="padding:0.4rem; text-align:left;">Feature</th><th style="padding:0.4rem; text-align:left;">Free Daily Pull</th><th style="padding:0.4rem; text-align:left;">$9.99 Workbook</th></tr>
+            <tr><td style="padding:0.4rem; border-top:1px solid rgba(255,255,255,0.08);">Daily Anchor &amp; Solar Term</td><td style="padding:0.4rem; border-top:1px solid rgba(255,255,255,0.08);">✓ Included</td><td style="padding:0.4rem; border-top:1px solid rgba(255,255,255,0.08);">✓ 12-Month Archive</td></tr>
+            <tr><td style="padding:0.4rem; border-top:1px solid rgba(255,255,255,0.08);">3-Card Workplace Spreads</td><td style="padding:0.4rem; border-top:1px solid rgba(255,255,255,0.08);">—</td><td style="padding:0.4rem; border-top:1px solid rgba(255,255,255,0.08);">✓ Printable + Notion</td></tr>
+          </table>
         ` : `
           <p style="font-size:0.9rem; margin-bottom:0.65rem;"><strong>完整内容清单（24 页 PDF + Notion Template / Companion Sheet）：</strong></p>
           <ul class="modal-list">
