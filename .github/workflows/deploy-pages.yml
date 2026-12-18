@@ -31,7 +31,7 @@ jobs:
 
       - name: Generate & Validate Sitemaps
         run: |
-          python scripts/generate_sitemap.py --base-url https://Dolberdheis.github.io/stillness-and-arcana/
+          python scripts/generate_sitemap.py --base-url https://markmilk20020610-art.github.io/stillness-and-arcana/
 
       - name: Stage Pages Artifact
         run: |

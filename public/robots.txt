@@ -6,4 +6,4 @@ Disallow: /*?*
 Disallow: /admin/
 Disallow: /api/
 
-Sitemap: https://Dolberdheis.github.io/stillness-and-arcana/sitemap.xml
+Sitemap: https://markmilk20020610-art.github.io/stillness-and-arcana/sitemap.xml
