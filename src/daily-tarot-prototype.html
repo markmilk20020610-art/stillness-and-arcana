@@ -469,6 +469,21 @@
           <a class="btn" href="#workbook-preview" id="workbookBtn" style="padding:0.45rem 0.9rem; font-size:0.8rem; text-decoration:none;">Preview \$9.99 Workbook</a>
         </div>
       </div>
+      <!-- Detailed Email Reading Panel -->
+      <div style="margin-top:1.25rem; padding:1.15rem; background:var(--surface-2); border:1px solid var(--gold-soft); border-radius:10px; text-align:left;">
+        <div style="font-size:0.82rem; color:var(--gold); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.4rem;">Send Detailed Reading to Your Inbox</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.65rem; margin-bottom:0.65rem;">
+          <input class="ws-input" id="emailInput" type="email" placeholder="you@example.com" style="margin:0;" />
+          <input class="ws-input" id="scenarioInput" type="text" placeholder="Optional: e.g. Saying no to weekend work" style="margin:0;" />
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+          <button class="btn" id="sendEmailBtn" type="button" style="padding:0.45rem 1rem; font-size:0.8rem;">Send Detailed Reading</button>
+          <button class="btn secondary" id="previewEmailBtn" type="button" style="padding:0.45rem 0.9rem; font-size:0.8rem;">Preview Full Email</button>
+          <button class="btn secondary" id="downloadEmailHtmlBtn" type="button" style="padding:0.45rem 0.9rem; font-size:0.8rem;">Download .html Preview</button>
+        </div>
+        <div id="emailStatus" style="font-size:0.8rem; color:var(--muted); margin-top:0.55rem;"></div>
+        <pre id="emailPreviewBox" style="display:none; margin-top:0.75rem; padding:0.85rem; background:var(--bg); border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:0.76rem; color:var(--text); white-space:pre-wrap; max-height:220px; overflow-y:auto;"></pre>
+      </div>
     </main>
 
     <footer>
@@ -904,6 +919,56 @@
     document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.classList.remove("open");
+    });
+
+    // Detailed Reading Email Builder (Client-Side Preview & Offline Fallback)
+    function generateEmailPayload() {
+      const email = (document.getElementById("emailInput").value || "reader@example.com").trim();
+      const scenario = (document.getElementById("scenarioInput").value || "").trim();
+      const primary = state.comparison || state.locked;
+      const card = DECK[primary.index];
+      const solar = document.getElementById("solarTermPill").textContent;
+      const isEastern = activeMode === "eastern";
+      const subject = isEastern
+        ? `Your Eastern Resonance & ${card.element} Balance Reading (${card.name})`
+        : `Your Daily Tarot & Boundary Reading: ${card.name}`;
+      const reflection = isEastern ? card.harmony : (primary.isReversed ? card.reversed : card.upright);
+      const script = isEastern
+        ? `"I want to give this the attention it deserves. Let's review priorities tomorrow morning so we protect quality."`
+        : `"I'm currently at capacity on my core deliverables today. I can pick this up on [Day/Time]—does that work?"`;
+
+      const text = `${subject}\nFocus: ${scenario || "General daily clarity"}\n\n1. SNAPSHOT\n- Mode: ${isEastern ? "Eastern Resonance" : "Daily Tarot"}\n- Card: ${card.name} (${card.sign})\n- ${solar}\n\n2. REFLECTION\n${reflection}\n\n3. BOUNDARY SCRIPT\n${script}\n\n4. 72-HOUR ACTION\n- ${card.action}\n\n5. JOURNAL PROMPT\n${card.prompt}\n\nDisclaimer: For entertainment, personal reflection, and mindfulness purposes only.\nSent to ${email} | Unsubscribe`;
+
+      const html = `<!DOCTYPE html><html><body style="font-family:Inter,sans-serif;background:#f7f4ef;color:#232220;padding:24px;"><div style="max-width:600px;margin:0 auto;background:#fff;padding:28px;border-radius:10px;"><h2>${subject}</h2><p><strong>Focus:</strong> ${scenario || "General daily clarity"}</p><p><strong>Card:</strong> ${card.name} (${card.sign}) | ${solar}</p><h3>Reflection</h3><p>${reflection}</p><h3>Boundary Script</h3><blockquote>${script}</blockquote><h3>72-Hour Action</h3><p>${card.action}</p><h3>Journal Prompt</h3><p>${card.prompt}</p><hr/><small>Disclaimer: For entertainment and mindfulness purposes only. Sent to ${email}.</small></div></body></html>`;
+      return { email, subject, text, html };
+    }
+
+    document.getElementById("previewEmailBtn").addEventListener("click", () => {
+      const box = document.getElementById("emailPreviewBox");
+      const { text } = generateEmailPayload();
+      box.textContent = text;
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("downloadEmailHtmlBtn").addEventListener("click", () => {
+      const { html } = generateEmailPayload();
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "stillness-arcana-reading.html";
+      a.click();
+    });
+
+    document.getElementById("sendEmailBtn").addEventListener("click", () => {
+      const status = document.getElementById("emailStatus");
+      const email = document.getElementById("emailInput").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = "Please enter a valid email address.";
+        status.style.color = "#d4745e";
+        return;
+      }
+      status.textContent = "Static mode: No backend API endpoint configured. Use 'Preview Full Email' or 'Download .html Preview' (connect api/send-reading.example.mjs for live delivery).";
+      status.style.color = "var(--gold)";
     });
 
     (function init() {
