@@ -300,6 +300,63 @@
       color: var(--muted);
       max-width: 640px;
     }
+
+    /* Eastern Mode Visual Shift */
+    body.mode-eastern .stage {
+      border-color: rgba(107, 158, 120, 0.45);
+      box-shadow: 0 24px 60px rgba(16, 40, 28, 0.45);
+    }
+    body.mode-eastern .card-back {
+      background: radial-gradient(circle at center, #1b2a24 0%, #101513 100%);
+    }
+    body.mode-eastern .card-back::before {
+      content: "☯";
+      color: var(--wood);
+    }
+
+    /* Modal Styles */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 9, 12, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      padding: 1.75rem;
+      text-align: left;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 0.75rem;
+    }
+    .modal-close {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 0.25rem 0.65rem;
+      cursor: pointer;
+    }
+    .modal-list { margin: 0.75rem 0 1.25rem 1.2rem; color: var(--muted); font-size: 0.9rem; }
+    .modal-list li { margin-bottom: 0.45rem; }
   </style>
 </head>
 <body>
@@ -344,6 +401,31 @@
     <footer>
       <strong>Disclaimer:</strong> This tool is intended strictly for entertainment, personal reflection, and mindfulness purposes only. It does not constitute medical, psychological, legal, or financial advice.
     </footer>
+  </div>
+
+  <!-- $9.99 Workbook Preview Modal -->
+  <div class="modal-backdrop" id="workbookModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" style="margin-bottom:0.15rem;">Digital Product Preview · $9.99</div>
+          <h2 id="modalTitle" style="font-family:'Georgia',serif; font-weight:400; font-size:1.35rem;">Solar Rhythm &amp; Tarot Reset Workbook</h2>
+        </div>
+        <button class="modal-close" id="closeModalBtn" type="button">Close ✕</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text); margin-bottom:0.75rem;">
+        <strong>Positioning:</strong> A 12-Month East–West Mindfulness &amp; Workplace Boundary Guide (A4 / US Letter PDF + Notion Companion).
+      </p>
+      <ul class="modal-list">
+        <li><strong>12 Solar-Term Micro-Reviews:</strong> Seasonal energy cues &amp; 3-question monthly check-ins.</li>
+        <li><strong>3 Workplace Decision Spreads:</strong> Mind–Body–Action Reset, Boundary–Capacity–Next Step, and Release–Accept–Move Forward.</li>
+        <li><strong>Five-Element Balance Checklist:</strong> Wood, Fire, Earth, Metal &amp; Water self-audit for burnout recovery.</li>
+      </ul>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; padding-top:0.75rem; border-top:1px solid rgba(255,255,255,0.08);">
+        <span style="font-size:0.78rem; color:var(--muted);">Gumroad / Lemon Squeezy checkout placeholder</span>
+        <button class="btn" id="modalDoneBtn" type="button" style="padding:0.45rem 1rem; font-size:0.82rem;">Got It</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -481,12 +563,13 @@
 
     function createCardHTML(draw, label) {
       const card = DECK[draw.index];
+      const backSub = activeMode === "eastern" ? "Five Elements &amp; Solar Rhythm" : "Stillness &amp; Arcana";
       return `
         <div class="card-slot">
           <div class="slot-label">${label}</div>
           <div class="tarot-card is-flipped" onclick="this.classList.toggle('is-flipped')">
             <div class="card-face card-back">
-              <div class="card-back-sub">Stillness &amp; Arcana</div>
+              <div class="card-back-sub">${backSub}</div>
             </div>
             <div class="card-face card-front ${draw.isReversed ? 'reversed-art' : ''}">
               <div class="numeral">${card.numeral}</div>
@@ -501,6 +584,17 @@
     }
 
     function render() {
+      document.body.classList.toggle("mode-eastern", activeMode === "eastern");
+      const titleEl = document.querySelector("h1");
+      const subEl = document.querySelector(".subtitle");
+      if (activeMode === "eastern") {
+        titleEl.textContent = "Eastern Resonance & Five Elements";
+        subEl.textContent = "Solar-term emotional rhythm paired with Five-Element balance.";
+      } else {
+        titleEl.textContent = "Daily One-Card Tarot Pull";
+        subEl.textContent = "Locked to your local date & timezone—or draw a comparison card anytime.";
+      }
+
       const primary = state.comparison || state.locked;
       const card = DECK[primary.index];
       document.getElementById("dateBadge").textContent = state.comparison
@@ -580,9 +674,15 @@
       setTimeout(() => { e.target.textContent = "Save Today's Sign"; }, 2000);
     });
 
+    const modal = document.getElementById("workbookModal");
     document.getElementById("workbookBtn").addEventListener("click", (e) => {
       e.preventDefault();
-      alert("Solar Rhythm & Tarot Reset Workbook ($9.99)\nIncludes: 12-Month Solar Term Micro-Reviews, 3 Workplace Decision Spreads, and Five-Element Balance Checklist.\n(Gumroad / Lemon Squeezy checkout link placeholder)");
+      modal.classList.add("open");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("modalDoneBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
     });
 
     (function init() {
